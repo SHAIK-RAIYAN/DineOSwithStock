@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase/client'
 import { useWaiterStore } from '@/store/useWaiterStore'
+import { usePosStore } from '@/lib/store/posStore'
 import { cn } from '@/lib/utils'
 import { motion, type Variants } from 'motion/react'
 import type { TableStatus } from '@/types'
@@ -14,80 +15,15 @@ type Table = {
 }
 
 export function FloorPlanGrid({ outletId }: { outletId: string }) {
-  const [tables, setTables] = useState<Table[]>([])
-  const [loading, setLoading] = useState(true)
-  const {
-    selectedTableId,
-    selectTable,
-    setActiveOrderId,
-    resetTableSession,
-    isOnline,
-    addToOfflineQueue,
-  } = useWaiterStore()
+  const posTables = usePosStore(state => state.tables);
+  const tables = posTables
+    .filter(t => t.outlet_id === outletId)
+    .sort((a, b) => a.table_number - b.table_number);
+  const loading = posTables.length === 0;
 
-  useEffect(() => {
-    let cancelled = false
+  const { selectTable, isOnline, setActiveOrderId, addToOfflineQueue, selectedTableId } = useWaiterStore()
 
-    async function init() {
-      const { data } = await supabase
-        .from('tables')
-        .select('id, table_number, status')
-        .eq('outlet_id', outletId)
-        .order('table_number', { ascending: true })
-
-      if (!cancelled) {
-        if (data) setTables(data as Table[])
-        setLoading(false)
-      }
-    }
-
-    void init()
-
-    const subscription = supabase
-      .channel(`tables-${outletId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'tables',
-          filter: `outlet_id=eq.${outletId}`,
-        },
-        (payload) => {
-          if (payload.eventType === 'INSERT') {
-            setTables((current) => {
-              const exists = current.some((t) => t.id === payload.new.id)
-              if (exists) return current
-              return [...current, payload.new as Table].sort(
-                (a, b) => a.table_number - b.table_number
-              )
-            })
-          } else if (payload.eventType === 'UPDATE') {
-            setTables((current) =>
-              current.map((t) =>
-                t.id === payload.new.id
-                  ? { ...t, status: payload.new.status as TableStatus }
-                  : t
-              )
-            )
-            if (
-              payload.new.status === 'FREE' &&
-              selectedTableId === payload.new.id
-            ) {
-              resetTableSession()
-            }
-          }
-        }
-      )
-      .subscribe()
-
-    return () => {
-      cancelled = true
-      supabase.removeChannel(subscription)
-    }
-  }, [outletId, selectedTableId, resetTableSession])
-
-  const handleTableClick = async (table: Table) => {
+  const handleTableClick = async (table: any) => {
     if (table.status === 'PAID') return
 
     selectTable(table.id)
@@ -103,16 +39,11 @@ export function FloorPlanGrid({ outletId }: { outletId: string }) {
           orderId,
           outletId,
         })
-        setTables((current) =>
-          current.map((t) =>
-            t.id === table.id ? { ...t, status: 'OCCUPIED' } : t
-          )
-        )
         setActiveOrderId(orderId)
         return
       }
 
-      const { error: orderError } = await supabase.from('orders').insert({
+      const { error: orderError } = await (supabase.from('orders') as any).insert({
         id: orderId,
         table_id: table.id,
         outlet_id: outletId,
@@ -120,17 +51,15 @@ export function FloorPlanGrid({ outletId }: { outletId: string }) {
 
       if (orderError) return
 
-      await supabase
-        .from('tables')
-        .update({ status: 'OCCUPIED', updated_at: new Date().toISOString() })
+      await (supabase.from('tables') as any)
+        .update({ status: 'OCCUPIED', updated_at: new Date().toISOString() } as any)
         .eq('id', table.id)
 
       setActiveOrderId(orderId)
       return
     }
 
-    const { data: orderData } = await supabase
-      .from('orders')
+    const { data: orderData } = await (supabase.from('orders') as any)
       .select('id')
       .eq('table_id', table.id)
       .is('closed_at', null)

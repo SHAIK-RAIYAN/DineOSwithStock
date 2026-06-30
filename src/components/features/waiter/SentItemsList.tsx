@@ -54,8 +54,7 @@ export function SentItemsList() {
     async function fetchItems() {
       setLoading(true)
 
-      const { data: tData } = await supabase
-        .from('tables')
+      const { data: tData } = await (supabase.from('tables') as any)
         .select('status')
         .eq('id', tableId)
         .maybeSingle()
@@ -65,8 +64,7 @@ export function SentItemsList() {
       }
 
       // 1. Decouple from store activeOrderId: dynamically resolve it from the database
-      const { data: orderData } = await supabase
-        .from('orders')
+      const { data: orderData } = await (supabase.from('orders') as any)
         .select('id')
         .eq('table_id', tableId)
         .is('closed_at', null)
@@ -155,8 +153,7 @@ export function SentItemsList() {
   const handleReleaseTable = async () => {
     setIsReleasing(true)
     try {
-      const { data: orderData } = await supabase
-        .from('orders')
+      const { data: orderData } = await (supabase.from('orders') as any)
         .select('id')
         .eq('table_id', selectedTableId)
         .is('closed_at', null)
@@ -165,10 +162,10 @@ export function SentItemsList() {
         .maybeSingle()
 
       if (orderData) {
-        await supabase.from('orders').delete().eq('id', orderData.id)
+        await (supabase.from('orders') as any).delete().eq('id', orderData.id)
       }
       
-      await supabase.from('tables').update({ status: 'FREE' }).eq('id', selectedTableId)
+      await (supabase.from('tables') as any).update({ status: 'FREE' } as any).eq('id', selectedTableId)
       resetTableSession()
     } finally {
       setIsReleasing(false)

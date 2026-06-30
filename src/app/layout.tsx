@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   description: "A real-time, decentralized multi-tenant iPOS system.",
   openGraph: {
     title: "DineOS - Real-time Restaurant POS",
-    description: "A real-time, decentralized multi-tenant iPOS system.",
+    description: "A real-time, decentralized multi-tenant iPOS s  ystem.",
     url: "https://dineos.raiyan.app",
     siteName: "DineOS",
     type: "website",

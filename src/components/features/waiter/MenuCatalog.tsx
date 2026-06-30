@@ -14,7 +14,6 @@ type MenuItem = {
   id: string
   name: string
   price: number
-  is_low_stock: boolean
 }
 
 export function MenuCatalog({ outletId }: { outletId: string }) {
@@ -29,7 +28,7 @@ export function MenuCatalog({ outletId }: { outletId: string }) {
     const fetchMenuItems = async () => {
       const { data } = await supabase
         .from('menu_items')
-        .select('id, name, price, is_low_stock')
+        .select('id, name, price')
         .eq('outlet_id', outletId)
         .order('name', { ascending: true })
 
@@ -52,7 +51,7 @@ export function MenuCatalog({ outletId }: { outletId: string }) {
           setItems((current) =>
             current.map((item) =>
               item.id === payload.new.id
-                ? { ...item, is_low_stock: payload.new.is_low_stock as boolean }
+                ? { ...item, price: payload.new.price as number, name: payload.new.name as string }
                 : item
             )
           )
@@ -66,7 +65,7 @@ export function MenuCatalog({ outletId }: { outletId: string }) {
   }, [outletId])
 
   const openModifierModal = (item: MenuItem) => {
-    if (!selectedTableId || item.is_low_stock) return
+    if (!selectedTableId) return
     setModalItem(item)
     setModifiers({})
     setCustomNote('')
@@ -139,30 +138,21 @@ export function MenuCatalog({ outletId }: { outletId: string }) {
         {items.map((item) => (
           <motion.button
             variants={itemVariants}
-            whileHover={item.is_low_stock ? {} : { scale: 1.03, y: -1 }}
-            whileTap={item.is_low_stock ? {} : { scale: 0.96 }}
+            whileHover={{ scale: 1.03, y: -1 }}
+            whileTap={{ scale: 0.96 }}
             key={item.id}
             onClick={() => openModifierModal(item)}
-            disabled={item.is_low_stock}
             className={cn(
               'p-3 rounded-xl flex flex-col justify-between items-start text-left transition-colors border min-h-[72px] shadow-sm',
-              item.is_low_stock
-                ? 'bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed shadow-none'
-                : 'bg-white text-slate-900 border-slate-200 hover:border-slate-400 hover:shadow-md'
+              'bg-white text-slate-900 border-slate-200 hover:border-slate-400 hover:shadow-md'
             )}
           >
             <span className="font-bold text-xs leading-tight">
               {item.name}
             </span>
-            {item.is_low_stock ? (
-              <span className="text-[9px] font-black text-red-700 bg-red-100 px-1.5 py-0.5 rounded mt-2 uppercase tracking-widest">
-                86&apos;d
-              </span>
-            ) : (
-              <span className="text-xs font-bold mt-2">
-                {formatINR(Number(item.price))}
-              </span>
-            )}
+            <span className="text-xs font-bold mt-2">
+              {formatINR(Number(item.price))}
+            </span>
           </motion.button>
         ))}
       </motion.div>

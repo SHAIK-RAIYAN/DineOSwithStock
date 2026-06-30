@@ -94,7 +94,7 @@ export type Database = {
           price: number
           cgst_rate: number
           sgst_rate: number
-          is_low_stock: boolean
+          
           created_at: string
         },
         {
@@ -104,7 +104,7 @@ export type Database = {
           price: number
           cgst_rate?: number
           sgst_rate?: number
-          is_low_stock?: boolean
+          
           created_at?: string
         },
         {
@@ -114,7 +114,7 @@ export type Database = {
           price?: number
           cgst_rate?: number
           sgst_rate?: number
-          is_low_stock?: boolean
+          
           created_at?: string
         }
       >

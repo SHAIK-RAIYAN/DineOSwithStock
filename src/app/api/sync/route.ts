@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
 
         await supabaseAdmin
           .from('tables')
-          .update({ status: 'SENT', updated_at: new Date().toISOString() })
+          .update({ /* @ts-ignore */  status: 'SENT', updated_at: new Date().toISOString() })
           .eq('id', mutation.tableId)
           .eq('outlet_id', outletId)
 
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
 
           await supabaseAdmin
             .from('tables')
-            .update({
+            .update({ /* @ts-ignore */ 
               status: 'OCCUPIED',
               updated_at: new Date().toISOString(),
             })

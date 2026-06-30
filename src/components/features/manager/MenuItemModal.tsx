@@ -34,16 +34,14 @@ export function MenuItemModal({ isOpen, onClose, onSuccess }: MenuItemModalProps
     setError(null)
 
     try {
-      const { error: insertError } = await supabase
-        .from('menu_items')
+      const { error: insertError } = await (supabase.from('menu_items') as any)
         .insert({
           outlet_id: DEFAULT_OUTLET_ID,
           name: name.trim(),
           price: Number(price),
           cgst_rate: Number(cgst),
           sgst_rate: Number(sgst),
-          is_low_stock: false,
-        })
+        } as any)
 
       if (insertError) {
         throw new Error(insertError.message)

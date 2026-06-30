@@ -83,12 +83,12 @@ export default function ManagerDashboard() {
       .order('name', { ascending: true })
 
     if (tablesData) {
-      setAllTables(tablesData)
-      setTotalActiveTables(tablesData.filter((t) => t.status !== 'FREE').length)
+      setAllTables(tablesData as any[])
+      setTotalActiveTables((tablesData as any[]).filter((t: any) => t.status !== 'FREE').length)
     }
 
-    const outletMap = new Map<string, OutletMetrics>()
-    outletsData?.forEach((outlet) => {
+    const outletMap = new Map<string, OutletMetrics>();
+    outletsData && (outletsData as any[]).forEach((outlet: any) => {
       outletMap.set(outlet.id, {
         outlet_id: outlet.id,
         outlet_name: outlet.name,
@@ -98,7 +98,7 @@ export default function ManagerDashboard() {
       })
     })
 
-    tablesData?.forEach((table) => {
+    tablesData && (tablesData as any[]).forEach((table: any) => {
       if (table.status !== 'FREE') {
         const metric = outletMap.get(table.outlet_id)
         if (metric) metric.active_tables += 1
@@ -112,7 +112,7 @@ export default function ManagerDashboard() {
     >()
     const approvals: PendingApproval[] = []
 
-    ordersData?.forEach((order) => {
+    ordersData && (ordersData as any[]).forEach((order: any) => {
       const orderRecord = order as {
         id: string
         outlet_id: string
@@ -185,7 +185,7 @@ export default function ManagerDashboard() {
 
     // Compute Chart Data
     const dailyStats = new Map<string, { revenue: number; orders: number }>()
-    ordersData?.forEach((order) => {
+    ordersData && (ordersData as any[]).forEach((order: any) => {
       const orderRecord = order as any
       if (!orderRecord.created_at) return
       
@@ -291,7 +291,7 @@ export default function ManagerDashboard() {
     const outletTables = allTables.filter(t => t.outlet_id === DEFAULT_OUTLET_ID)
     const maxTableNumber = outletTables.length > 0 ? Math.max(...outletTables.map(t => t.table_number)) : 0
     
-    await supabase.from('tables').insert({
+    await ((supabase.from('tables') as any) as any).insert({
       outlet_id: DEFAULT_OUTLET_ID,
       table_number: maxTableNumber + 1,
       status: 'FREE'
@@ -318,16 +318,14 @@ export default function ManagerDashboard() {
       )
     )
 
-    await supabase
-      .from('menu_items')
-      .update({ is_low_stock: newState })
+    await ((supabase.from('menu_items') as any) as any)
+      .update({ is_low_stock: newState } as any)
       .eq('id', id)
   }
 
   const approveOrder = async (orderId: string) => {
-    await supabase
-      .from('orders')
-      .update({ manager_approved: true })
+    await ((supabase.from('orders') as any) as any)
+      .update({ manager_approved: true } as any)
       .eq('id', orderId)
 
     setPendingApprovals((prev) => prev.filter((a) => a.id !== orderId))

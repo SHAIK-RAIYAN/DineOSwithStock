@@ -90,7 +90,7 @@ export function ActiveOrderTray({ outletId, onSyncComplete }: ActiveOrderTrayPro
 
       if (!orderId) {
         orderId = crypto.randomUUID()
-        const { error: orderError } = await supabase.from('orders').insert({
+        const { error: orderError } = await (supabase.from('orders') as any).insert({
           id: orderId,
           table_id: selectedTableId,
           outlet_id: outletId,
@@ -109,18 +109,16 @@ export function ActiveOrderTray({ outletId, onSyncComplete }: ActiveOrderTrayPro
         status: 'NEW' as const,
       }))
 
-      const { error: itemsError } = await supabase
-        .from('order_items')
-        .insert(insertPayload)
+      const { error: itemsError } = await (supabase.from('order_items') as any)
+        .insert(insertPayload as any)
 
       if (itemsError) {
         setError('Failed to fire order')
         return
       }
 
-      await supabase
-        .from('tables')
-        .update({ status: 'SENT', updated_at: new Date().toISOString() })
+      await (supabase.from('tables') as any)
+        .update({ status: 'SENT', updated_at: new Date().toISOString() } as any)
         .eq('id', selectedTableId)
 
       clearCart()
@@ -140,7 +138,7 @@ export function ActiveOrderTray({ outletId, onSyncComplete }: ActiveOrderTrayPro
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: '100%', opacity: 0 }}
           transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-          className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 bg-white border-t border-slate-200 pb-6 sm:pb-6 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] rounded-t-2xl z-40"
+          className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 bg-white border-t border-slate-200 pb-6 sm:pb-6 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] rounded-t-2xl z-4z0"
         >
           <div className="max-w-4xl mx-auto space-y-3">
             {error && (

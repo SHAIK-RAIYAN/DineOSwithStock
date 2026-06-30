@@ -201,9 +201,8 @@ export default function CashierTerminal() {
       )
     )
 
-    await supabase
-      .from('order_items')
-      .update({ split_group: newGroup })
+    await ((supabase.from('order_items') as any) as any)
+      .update({ split_group: newGroup } as any)
       .eq('id', itemId)
   }
 
@@ -301,17 +300,15 @@ export default function CashierTerminal() {
         return
       }
 
-      await supabase
-        .from('orders')
+      await ((supabase.from('orders') as any) as any)
         .update({
           closed_at: new Date().toISOString(),
           payment_method: method,
-        })
+        } as any)
         .eq('id', activeOrder.id)
 
-      await supabase
-        .from('tables')
-        .update({ status: 'FREE', updated_at: new Date().toISOString() })
+      await ((supabase.from('tables') as any) as any)
+        .update({ status: 'FREE', updated_at: new Date().toISOString() } as any)
         .eq('id', selectedTable.id)
 
       setShowPaymentModal(false)
