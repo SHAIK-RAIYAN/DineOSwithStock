@@ -181,12 +181,11 @@ export const useKdsStore = create<KdsState>((set, get) => ({
     }
   },
   bumpOrder: async (id: string) => {
-    const { error } = await supabase
-      .from('order_items')
-      .update({ /* @ts-ignore */ 
+    const { error } = await ((supabase.from('order_items') as any) as any)
+      .update({ 
         status: 'COMPLETED',
         bumped_at: new Date().toISOString(),
-      })
+      } as any)
       .eq('id', id)
 
     if (!error) {
